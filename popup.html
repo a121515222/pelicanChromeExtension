@@ -31,7 +31,7 @@
         </select>
         <input id="senderAddress" placeholder="地址" />
         <button class="btn" id="saveSender">儲存寄件人</button>
-        <button class="btn reset-btn" id="resetSender">新增寄件人</button>
+        <button class="btn reset-btn" id="resetSender">清空寄件人</button>
       </div>
 
       <h2>搜尋寄件人</h2>
@@ -54,7 +54,7 @@
         class="flex-row align-item-center justify-content-between"
       >
         收件人
-        <i id="toggleReceiverFormIcon"></i>
+        <i id="toggleReceiverFormIcon"  class="fas fa-chevron-up"></i>
       </h2>
       <div id="receiverForm">
         <input id="receiverName" placeholder="姓名" data-receiver-id="" />
@@ -68,7 +68,7 @@
         </select>
         <input id="receiverAddress" placeholder="地址" />
         <button class="btn" id="saveReceiver">儲存收件人</button>
-        <button class="btn reset-btn" id="resetReceiver">新增收件人</button>
+        <button class="btn reset-btn" id="resetReceiver">清空收件人</button>
       </div>
 
       <h2>搜尋收件人</h2>
@@ -108,7 +108,7 @@
           <option value="02">14-18時前</option>
         </select>
         <button class="btn" id="saveCargo">儲存貨物</button>
-        <button class="btn reset-btn" id="resetCargo">新增貨物</button>
+        <button class="btn reset-btn" id="resetCargo">清空貨物</button>
       </div>
       <h2>搜尋貨物</h2>
       <input type="text" id="searchCargoName" placeholder="貨物內容" />
@@ -142,8 +142,69 @@
         <button id="importBtn">匯入資料</button>
       </div>
     </div>
+
+    <hr />
+    <div class="section-bg ocr-bg">
+      <h2
+        id="toggleOcrFormBtn"
+        class="flex-row align-item-center justify-content-between"
+      >
+        文字辨識
+        <i id="toggleOcrIcon" class="fas fa-chevron-up"></i>
+      </h2>
+
+      <div id="ocrForm">
+        <!-- 點擊後才啟動鏡頭，成功後再顯示辨識工具 -->
+        <button class="btn w-100" id="ocrStartCameraBtn" type="button">文字辨識</button>
+
+        <!-- 按下「文字辨識」並成功取得鏡頭權限後才展開 -->
+        <div id="ocrContent" style="display:none">
+          <!-- 鏡頭畫面 -->
+          <div class="ocr-camera-wrapper" id="ocrCameraWrapper">
+            <video id="ocrVideo" autoplay playsinline muted></video>
+            <div class="ocr-camera-hint">對準文字後按「拍照」</div>
+          </div>
+
+          <!-- 裁切畫布 -->
+          <div class="ocr-crop-wrapper" id="ocrCropWrapper">
+            <canvas id="ocrCropCanvas"></canvas>
+          </div>
+          <div class="ocr-crop-hint" id="ocrCropHint" style="display:none">
+            用手指或滑鼠框選文字區域，再按「裁切並辨識」
+          </div>
+
+          <!-- 拍照 / 上傳圖片 -->
+          <div class="ocr-btn-row" id="ocrActionRow">
+            <button class="btn" id="ocrCaptureBtn" type="button">拍照</button>
+            <label for="ocrUploadInput" class="btn ocr-upload-label">上傳圖片</label>
+            <input type="file" id="ocrUploadInput" accept="image/*" hidden />
+          </div>
+          <div class="ocr-btn-row">
+            <button class="btn reset-btn" id="ocrRetakeBtn" type="button" style="display:none">重拍 / 重選</button>
+            <button class="btn" id="ocrCropBtn" type="button" style="display:none">✂ 裁切並辨識</button>
+          </div>
+
+          <div id="ocrStatus" class="ocr-status">對準文字後按「拍照」，或上傳圖片</div>
+
+          <!-- 裁切後送給 Tesseract 的圖片預覽 -->
+          <div class="ocr-preview-img-wrap" id="ocrCroppedWrap">
+            <p>⬇ 送給 Tesseract 的裁切區域</p>
+            <img id="ocrCroppedPreview" alt="裁切預覽" />
+          </div>
+
+          <!-- 辨識結果僅供查看 -->
+          <h2 class="ocr-result-label">辨識結果</h2>
+          <textarea id="ocrTextInput" class="ocr-textarea" placeholder="辨識結果會顯示在這裡..." rows="10"></textarea>
+        </div>
+      </div>
+
+      <!-- 隱藏用的工作 canvas -->
+      <canvas id="ocrCanvas" style="display:none"></canvas>
+    </div>
   </body>
+  <script src="lib/tesseract.js"></script>
   <script src="lib/zxing-browser.js"></script>
+  <script src="ocr.js"></script>
   <script src="selectConfig.js"></script>
   <script src="popup.js"></script>
 </html>

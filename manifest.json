@@ -11,6 +11,9 @@
   "action": {
     "default_popup": "popup.html"
   },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
   "icons": {
   "16": "icons/icon16.png",
   "32": "icons/icon32.png",
@@ -25,7 +28,7 @@
     }
   ],
   "web_accessible_resources": [{
-    "resources": ["webfonts/*"],
+    "resources": ["webfonts/*", "lib/*", "lib/**/*"],
     "matches": ["https://pelicanec.e-can.com.tw/*"]
   }]
 }

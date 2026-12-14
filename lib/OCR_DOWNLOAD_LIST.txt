@@ -1,0 +1,54 @@
+============================================
+文字辨識（OCR）功能 - 還需要手動下載的檔案
+============================================
+
+ocr.js 已經整合進專案，但要讓 Tesseract 完全離線運作，
+還需要下載以下檔案到對應位置（這個資料夾目前是空的佔位用）：
+
+1. https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js
+   → lib/worker.min.js
+
+2. https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js
+   → lib/tesseract-core/tesseract-core.wasm.js
+
+3. https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd.wasm.js
+   → lib/tesseract-core/tesseract-core-simd.wasm.js
+
+4. https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm
+   → lib/tesseract-core/tesseract-core.wasm
+
+5. https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd.wasm
+   → lib/tesseract-core/tesseract-core-simd.wasm
+
+6. https://tessdata.projectnaptha.com/4.0.0/chi_tra.traineddata.gz
+   → lib/lang-data/chi_tra.traineddata.gz
+
+7. https://tessdata.projectnaptha.com/4.0.0/eng.traineddata.gz
+   → lib/lang-data/eng.traineddata.gz
+
+下載方式：瀏覽器開啟網址 → Ctrl+S 另存新檔到對應路徑。
+
+下載完成後，這個 README 檔案可以刪除。
+
+============================================
+這次的修改範圍（給你對照用）
+============================================
+
+新增檔案：
+  - ocr.js                          OCR 核心邏輯
+  - lib/tesseract-core/  (資料夾)   存放第2~5項檔案
+  - lib/lang-data/       (資料夾)   存放第6~7項檔案
+
+修改檔案：
+  - popup.html    新增 OCR 區塊（風格對齊既有 section-bg），
+                  新增 <script src="ocr.js"> 引入
+  - popup.js      只新增 5 行：OCR 表單的摺疊功能呼叫
+                  （其餘程式碼完全未變動，已用 diff 確認）
+  - css/util.css  替換掉之前舊版的 OCR 樣式，改成沿用既有 .btn 樣式
+  - manifest.json 只新增 "lib/*" 到 web_accessible_resources
+
+完全沒有修改：
+  - content.js
+  - selectConfig.js
+  - lib/tesseract.js（既有檔案，已確認是完整的 Tesseract.js 本體）
+  - lib/zxing-browser.js

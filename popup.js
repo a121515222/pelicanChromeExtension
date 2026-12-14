@@ -279,34 +279,63 @@ document.getElementById('importBtn').addEventListener('click', () => {
 
   const reader = new FileReader();
   reader.onload = (e) => {
+    let rawData;
     try {
-      const rawData = JSON.parse(e.target.result);
-      const data = {
-        senders: Array.isArray(rawData.senders) ? rawData.senders : [],
-        receivers: Array.isArray(rawData.receivers) ? rawData.receivers : [],
-        cargos: Array.isArray(rawData.cargos) ? rawData.cargos : [],
-      };
-      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const tabId = tabs[0].id;
-      chrome.tabs.sendMessage(tabId, {
-        type: 'importFillData',
-        payload: {
-          senders: data.senders,
-          receivers: data.receivers,
-          cargos: data.cargos,
-    }
-    }, (response) => {
-    if (response?.status === 'success') {
-      alert('匯入成功');
-    } else {
-      alert(`匯入失敗: ${response?.message || '未知錯誤'}`);
-    }
-  });
-});
-
+      rawData = JSON.parse(e.target.result);
     } catch {
       alert('匯入失敗：無效的 JSON 檔案');
+      return;
     }
+
+    if (
+      !rawData ||
+      !Array.isArray(rawData.senders) ||
+      !Array.isArray(rawData.receivers) ||
+      !Array.isArray(rawData.cargos)
+    ) {
+      alert('匯入失敗：JSON 必須包含 senders、receivers 和 cargos 三個陣列');
+      return;
+    }
+
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      const tab = tabs[0];
+      if (!tab?.id) {
+        alert('匯入失敗：找不到目前分頁');
+        return;
+      }
+      if (!tab.url?.startsWith('https://pelicanec.e-can.com.tw/')) {
+        alert('匯入失敗：請先切換到宅配通寄件頁面');
+        return;
+      }
+
+      chrome.tabs.sendMessage(
+        tab.id,
+        {
+          type: 'importFillData',
+          payload: {
+            senders: rawData.senders,
+            receivers: rawData.receivers,
+            cargos: rawData.cargos,
+          },
+        },
+        (response) => {
+          if (chrome.runtime.lastError) {
+            console.error('匯入資料時無法連接內容腳本:', chrome.runtime.lastError.message);
+            alert(`匯入失敗：無法連接頁面，請重新載入宅配通頁面後再試。`);
+            return;
+          }
+          if (response?.status === 'success') {
+            alert('匯入成功');
+          } else {
+            alert(`匯入失敗：${response?.message || '頁面未回傳成功狀態'}`);
+          }
+        }
+      );
+    });
+  };
+  reader.onerror = () => {
+    console.error('讀取匯入檔案失敗:', reader.error);
+    alert('匯入失敗：無法讀取檔案');
   };
 
   reader.readAsText(file);
@@ -799,6 +828,11 @@ document.addEventListener("DOMContentLoaded", () => {
     containerId: "cargoForm",
     toggleBtnId: "toggleCargoFormBtn"
   });
+  // 文字辨識表單摺疊
+  createCollapsibleList({
+    containerId: "ocrForm",
+    toggleBtnId: "toggleOcrFormBtn"
+  });
 });
 async function searchReceiverListResult(keyWord) {
   const result = await searchList(keyWord, "getReceivers", "receivers", "name")
@@ -875,4 +909,3 @@ document.getElementById("resetCargo").addEventListener("click", () => {
   document.getElementById("selectDeliverTemperature").value = "";
   document.getElementById("selectDeliverTime").value = "";
 });
-
